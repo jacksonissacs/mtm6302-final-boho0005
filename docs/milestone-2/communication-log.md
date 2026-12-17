@@ -1,26 +1,29 @@
 # Communication and decisions
 
-Reviewed November 23, 2026. No verified contact timestamp or client approval is available.
+Updated December 17, 2026, after submission. Dates below refer to the project events unless marked as a report date.
 
-| Record | Status / evidence | Decision or next action |
+## Project timeline
+
+| Date in 2026 | My role | Communication or decision |
 |---|---|---|
-| Quiet Place brief review | Reviewed November 23. No dated first contact or client reply was verified. | Retain F1–F5. The original brief supplies the confirmed rules. |
-| Tie order | Question drafted; no recorded response. | Propose insertion order within favourite and ordinary groups so toggling is predictable. |
-| Adding under a different noise filter | Question drafted; no recorded response. | Propose keeping the chosen filter and naming the new place in form feedback. All reveals the new card. |
-| Follow-up windows | No verified contact timestamp; neither clock can be calculated. | After an actual send, record date/time. Allow 24h per clarification. At 48h with no client reply at all, notify instructor with the outreach record, subject to owner approval. |
-| Scope changes | No client or instructor decision documented. | Keep all five features. Refer any material change or removal to the instructor. |
+| November 17 | StudyTrack client | My brief described how students should be able to track completion even when a task has no due date. |
+| November 23 | Quiet Place developer | I reviewed the assigned brief, kept all five features and identified two questions about favourite order and filtering. The prototype included an empty first visit and a separate example collection. |
+| By November 24 | Quiet Place developer | I had reported emailing the assigned client by this date. The exact send time and date of the first reply are unconfirmed. |
+| November 25 | StudyTrack client | I replied to the developer’s questions about StudyTrack. |
+| December 8 | Quiet Place developer | The client reviewed the Milestone 3 prototype. They found the layout clear, navigation easy to follow and the project direction consistent with the brief. Their three suggestions are recorded below. |
+| December 16 | Quiet Place developer | Final testing covered responsive layouts, repeated interactions and storage. A refresh issue on GitHub Pages was fixed and retested. |
 
-## Separate client participation
+## Prototype feedback and final checks
 
-Alan’s November 17 StudyTrack brief records the expected handling of optional dates and completion status. No Milestone 2 partner exchange or wireframe feedback has been verified. Add the dated contribution when available.
+| Client suggestion | How the final version addresses it |
+|---|---|
+| Check smaller mobile screens. | Tests at 320 and 375 px showed one column with no horizontal scrolling. At 768 and 1440 px, the cards used two and three columns. |
+| Verify buttons and navigation links. | Browser checks covered adding, filtering, toggling favourites, cancelling and confirming deletion, clearing spots, opening examples and returning to saved spots. |
+| Consider more visual detail. | I kept the existing landscape, labelled noise badges and favourite stars. The badges and stars help students scan the cards while keeping the layout the client liked. |
 
-## Prototype review · November 23, 2026
+The December 8 review covers the prototype. A separate final-version invitation, final client acceptance and any instructor follow-up are undocumented. The available dates do not establish whether the 48-hour follow-up rule applied.
 
-The empty entry page and a separate example collection are ready for client review. A draft invitation asks the client to try adding a spot under an active filter and toggling a favourite. No send, reply, client sign-off or elapsed outreach window is recorded. The introduction and invitation are in the owner’s private review report.
-
-## Final project update · December 16, 2026
-
-The entries above describe the November 23 planning and prototype review. By November 24, Alan reported having emailed the assigned client. That is the date of the report. The precise send time, message contents, any client test results and instructor follow-up are unverified. No client approval is claimed.
+## Developer decisions
 
 | Question from planning | Implemented decision | Reason and check |
 |---|---|---|

@@ -22,8 +22,16 @@ Suppose the collection contains a silent library and a moderate café. Selecting
 
 ## Reflection
 
-The client brief gave a clear reason to allow duplicate names. A café can have a quiet table and a noisy counter. It left a smaller question open. If someone adds the counter while looking at Silent places, should the app switch filters? Keeping Silent respects the student’s choice, but an invisible new card can make a successful save look like a failure. The confirmation now names the spot and explains how to see it.
+Updated December 17, 2026, after submission.
 
-That example also shows how to make a feedback request more useful. Asking someone to save a café while Silent is selected and describe what they expect to happen gives them a specific decision to evaluate. The communication log distinguishes the reported outreach from the design decisions that still lack client confirmation.
+### As the StudyTrack client
 
-The most useful technical lesson came from testing a failed save. Clearing the form as soon as the user clicks Add can cost them their note. Saving the proposed collection first means the app can leave the draft in place if storage is blocked. The same rule prevents a failed deletion from making a card disappear until the next refresh.
+In my brief, I wanted students to be able to mark a task complete even if they had never given it a due date. I replied to the developer’s questions on November 25. Looking back, the clearest way to explain a requirement like this is to give the developer a small test. Create a task without a date, mark it complete and check that the task still has no date. That gives us both a way to tell whether the feature works.
+
+### As the Quiet Place developer
+
+On December 8, the client said the prototype was easy to navigate and asked for checks on smaller phones, working controls and more visual detail. I kept the layout they liked. The labelled badges and stars already helped distinguish the cards, so I focused on whether long names, notes and buttons still fit at 320 px.
+
+One decision the brief left open was what to do when someone adds a Moderate café while viewing Silent places. Switching to All would reveal the café but interrupt the search for a silent spot. I kept the filter and used the confirmation to name the new spot and explain how to see it.
+
+Both roles taught me to ask what the user should see after an action. For StudyTrack, that meant a completed task with no date. For Quiet Place, it meant a clear confirmation even when the new card was hidden. The same question helped with failed saves. Keeping the draft until storage succeeds gives the student a chance to retry without retyping their note.
