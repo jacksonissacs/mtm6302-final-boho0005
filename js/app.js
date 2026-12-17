@@ -1,13 +1,12 @@
 "use strict";
 
-// M3 implementation: all five interactions work with in-memory state. The
-// labelled example view has its own disposable records. Neither view reads or
-// writes Local Storage yet. Production startup and storage steps are at the end.
-
+const storageKey = "mtm6302-quiet-place-state-v1";
+const storageNotice = document.querySelector("#storage-notice");
+let lastSaved = null;
 const noiseLevels = ["Silent", "Quiet", "Moderate"];
 const placeTypes = ["Library", "Café", "Outdoors", "Other"];
 const exampleView = new URLSearchParams(location.search).get("view") === "examples";
-const state = { spots: [], activeFilter: "All" };
+let state = { spots: [], activeFilter: "All" };
 const form = document.querySelector("#spot-form");
 const fields = form.elements;
 const list = document.querySelector("#spots");
@@ -21,12 +20,69 @@ const listMessage = document.querySelector("#list-message");
 const dialog = document.querySelector("#confirmation");
 const confirmButton = document.querySelector("#confirm-action");
 let pendingAction = null;
-let nextId = 1;
 
 function createSpot(name, type, noise, note) {
-  // This counter is unique for the current session. Final storage uses a UUID
-  // generated at creation and retained unchanged when a record is restored.
-  return { id: String(nextId++), name, type, noise, note, favourite: false };
+  // Names may repeat, so a card keeps its own ID even after a reload or sort.
+  const id = crypto.randomUUID ? crypto.randomUUID() : crypto.getRandomValues(new Uint32Array(4)).join("-");
+  return { id, name, type, noise, note, favourite: false };
+}
+
+function validCollection(data) {
+  if (!Array.isArray(data?.spots) || !["All", ...noiseLevels].includes(data.activeFilter)) return false;
+  const ids = new Set();
+  for (const spot of data.spots) {
+    if (typeof spot?.id !== "string" || !spot.id.trim() || ids.has(spot.id)) return false;
+    if (typeof spot.name !== "string" || !spot.name.trim() || spot.name.length > 50) return false;
+    if (!placeTypes.includes(spot.type) || !noiseLevels.includes(spot.noise)) return false;
+    if (typeof spot.note !== "string" || spot.note.length > 100 || typeof spot.favourite !== "boolean") return false;
+    ids.add(spot.id);
+  }
+  return true;
+}
+
+function restoreState() {
+  try {
+    lastSaved = localStorage.getItem(storageKey);
+  } catch {
+    storageNotice.textContent = "Cannot read this browser’s storage. Enable site storage and reload to access your spots.";
+    return;
+  }
+  if (lastSaved === null) return;
+  try {
+    const data = JSON.parse(lastSaved);
+    if (validCollection(data)) {
+      state = data;
+      return;
+    }
+  } catch {
+    // Invalid JSON and invalid fields share the same recovery path.
+  }
+  storageNotice.textContent = "Saved data is unreadable. Starting empty. Your next save will replace that data.";
+}
+
+// Stage each change first. The current cards and form stay intact if saving fails.
+function saveState(next, erase = false) {
+  if (!exampleView) {
+    try {
+      if (localStorage.getItem(storageKey) !== lastSaved) {
+        storageNotice.textContent = "Your saved spots changed in another tab. Reload before making changes.";
+        filter.value = state.activeFilter;
+        return false;
+      }
+      const value = erase ? null : JSON.stringify(next);
+      if (erase) localStorage.removeItem(storageKey);
+      else localStorage.setItem(storageKey, value);
+      lastSaved = value;
+    } catch {
+      filter.value = state.activeFilter;
+      storageNotice.textContent = "Changes weren’t saved. Check browser storage permissions or available space and try again.";
+      return false;
+    }
+  }
+  storageNotice.textContent = "";
+  state = next;
+  render();
+  return true;
 }
 
 function validateForm() {
@@ -66,6 +122,8 @@ function renderCard(spot) {
   note.hidden = !spot.note;
   card.querySelector(".star").hidden = !spot.favourite;
   const favourite = card.querySelector('[data-action="favourite"]');
+  favourite.setAttribute("aria-label", (spot.favourite ? "Favourited" : "Favourite") + " · " + spot.name);
+  card.querySelector('[data-action="remove"]').setAttribute("aria-label", "Remove " + spot.name);
   favourite.textContent = spot.favourite ? "Favourited" : "Favourite";
   favourite.setAttribute("aria-pressed", String(spot.favourite));
   return card;
@@ -97,10 +155,10 @@ function addSpot(event) {
     return;
   }
   const spot = createSpot(fields.name.value.trim(), fields.type.value, fields.noise.value, fields.note.value.trim());
-  state.spots.push(spot);
+  if (!saveState({ ...state, spots: [...state.spots, spot] })) return;
   form.reset();
-  render();
-  formMessage.textContent = "Spot added: " + spot.name;
+  const hidden = state.activeFilter !== "All" && spot.noise !== state.activeFilter;
+  formMessage.textContent = "Spot added: " + spot.name + (hidden ? ". Choose All to see it." : "");
 }
 
 function cardFor(id) {
@@ -108,11 +166,12 @@ function cardFor(id) {
 }
 
 function toggleFavourite(spot) {
-  spot.favourite = !spot.favourite;
-  render();
+  const updated = { ...spot, favourite: !spot.favourite };
+  const spots = state.spots.map(item => item.id === spot.id ? updated : item);
+  if (!saveState({ ...state, spots })) return;
   const card = cardFor(spot.id);
   card.querySelector('[data-action="favourite"]').focus();
-  card.querySelector(".card-message").textContent = spot.favourite ? "Added to favourites" : "Removed from favourites";
+  card.querySelector(".card-message").textContent = updated.favourite ? "Added to favourites" : "Removed from favourites";
 }
 
 function confirmAction(kind, spot, trigger) {
@@ -137,13 +196,14 @@ function handleConfirmation() {
     return;
   }
   const previousIndex = visibleSpots().findIndex(spot => spot.id === action.id);
-  if (action.kind === "clear") {
-    state.spots = [];
-    state.activeFilter = "All";
-  } else {
-    state.spots = state.spots.filter(spot => spot.id !== action.id);
+  const erase = action.kind === "clear";
+  const next = erase
+    ? { spots: [], activeFilter: "All" }
+    : { ...state, spots: state.spots.filter(spot => spot.id !== action.id) };
+  if (!saveState(next, erase)) {
+    action.trigger.focus();
+    return;
   }
-  render();
   listMessage.textContent = action.kind === "clear" ? "All spots cleared" : "Spot removed";
   const nextCard = list.children[Math.min(previousIndex, list.children.length - 1)];
   const focusTarget = nextCard?.querySelector('[data-action="remove"]') || document.querySelector("#list-heading");
@@ -162,13 +222,17 @@ function init() {
       createSpot("Botanical garden bench", "Outdoors", "Quiet", "Shade under the maple trees.")
     ];
     state.spots[2].favourite = true;
+  } else {
+    restoreState();
   }
   render();
   form.addEventListener("submit", addSpot);
   filter.addEventListener("change", () => {
     clearFeedback();
-    state.activeFilter = filter.value;
-    render();
+    const activeFilter = filter.value;
+    if (activeFilter !== state.activeFilter && ["All", ...noiseLevels].includes(activeFilter)) {
+      saveState({ ...state, activeFilter });
+    }
   });
   list.addEventListener("click", event => {
     const button = event.target.closest("button[data-action]");
@@ -187,45 +251,3 @@ function init() {
   dialog.addEventListener("close", handleConfirmation);
 }
 init();
-
-/* FINAL IMPLEMENTATION PLAN — Local Storage has no executable implementation here.
-   State: store {spots, activeFilter} at mtm6302-quiet-place-state-v1. Generate
-   each ID with crypto.randomUUID(). Never persist DOM nodes, feedback, pending
-   confirmations, visibleSpots() or its derived count. Examples must stay isolated.
-
-   Startup — initialize [] / All; getItem inside try/catch. If absent, keep
-   defaults. Otherwise JSON.parse and verify an array, nonempty unique string IDs,
-   valid lengths and enumerations, boolean favourite and allowed filter. Reject
-   malformed state as a unit; show recovery feedback and let the user start over.
-   Restore state, render count/cards/disabled control, then attach listeners.
-
-   F1 / submit — prevent reload; trim the name, validate fields and both limits.
-   Keep form, focus and records on error. Create an unstarred object with a stable
-   ID, allowing duplicate names. Stage the appended collection, save, then adopt it,
-   render, clear inputs and announce "Spot added: [name]". Retain the active filter.
-
-   F2 / change — validate the selected noise; for a new value, stage and save it.
-   After saving, derive visible matches from the full array, with favourites first
-   and insertion order for ties. Render count, selected option and empty hint.
-
-   F3 / click — delegate by action and ID, find exactly one record, and stage a copy
-   with the flag inverted. Save, adopt, rerender, restore focus by ID, and announce
-   the change near the button. Update star, status word, label and aria-pressed.
-
-   F4 / click, then dialog close — remember the target ID; open a named dialog.
-   On cancel/Escape, restore focus without writing. On confirm, stage an array
-   excluding that ID only, save, adopt, render the remaining cards, report "Spot
-   removed", and focus the next Remove control or the results heading.
-
-   F5 / click, then dialog close — guard using total record count, even if the
-   active filter has no matches. Cancel preserves all fields. Confirm removes only
-   the project key with removeItem. After success, reset to [] / All, rerender,
-   report "All spots cleared", disable clear and focus results. Verify a fresh
-   load follows the missing-key path and unrelated keys survive.
-
-   Shared saveState(next) — JSON.stringify + setItem in try/catch for F1–F4.
-   Perform the storage write before committing a staged change to the UI. If it
-   fails, retain the last state and the form, restore the previously saved filter
-   selection where needed, show a retryable error and never report success.
-   Retest all 23 planned acceptance cases on the final build and on its public URL.
-*/

@@ -1,26 +1,41 @@
-# mtm6302-final-boho0005
+# Quiet Place
 
-## Quiet Place
+Alan Bohore · boho0005 · MTM6302 · Final project
 
-Developed by Alan Bohore for MTM6302. Students can use the planned app to remember a quiet place, filter by noise, mark favourites, remove one spot or clear their collection. My separate client project is StudyTrack.
+[Open Quiet Place](https://jacksonissacs.github.io/mtm6302-final-boho0005/) · [GitHub repository](https://github.com/jacksonissacs/mtm6302-final-boho0005) · [Try the example collection](https://jacksonissacs.github.io/mtm6302-final-boho0005/?view=examples)
 
-## Milestone 2
+A student with an hour between classes can save a library corner, café table or outdoor bench and find it again by noise level. Quiet Place is the assigned development project. StudyTrack was the separate client brief.
 
-- [Planning PDF](docs/milestone-2/quiet-place-plan.pdf) and [editable Word plan](docs/milestone-2/quiet-place-plan.docx)
-- [Assigned brief, public transcription](docs/milestone-2/assigned-brief.md) and [requirements](docs/milestone-2/requirements.md)
-- [Mobile](docs/milestone-2/wireframes/mobile.png), [desktop](docs/milestone-2/wireframes/desktop.png) and [interaction-state sketches](docs/milestone-2/wireframes/interaction-states.png)
-- [Planned acceptance tests](docs/milestone-2/acceptance-tests.md) and [communication and decisions](docs/milestone-2/communication-log.md)
+## Try it
 
-The original client PDF is retained privately. The transcription preserves the requirements and omits identifying information.
+1. Enter a place name, select its type and noise level, and choose **Add Spot**. The name can contain up to 50 characters. An optional note can hold 100. Duplicate names are allowed.
+2. Choose **Silent**, **Quiet** or **Moderate**. The count reflects the visible cards. Choose **All** to see everything again.
+3. Choose **Favourite** to move a spot to the top. Reload to check the star and filter. Choose **Favourited** to undo it.
+4. Choose **Remove** on a card. Confirm to delete just that spot or press Escape to cancel.
+5. **Clear All Spots** asks before removing the entire collection, including hidden spots. It resets the filter to All.
 
-## Milestone 3 prototype
+The regular page starts empty. **Explore example spots** opens a separate practice collection that resets on refresh. Use **Return to your spots** to get back to the saved list.
 
-Open the [interface source](index.html), [stylesheet](css/styles.css), [JavaScript and final implementation plan](js/app.js), [progress note](docs/milestone-3-progress.md) and [verification record](docs/milestone-3-verification.md).
+## Run locally
 
-From the repository root, run `python3 -m http.server 8000` and open http://127.0.0.1:8000/. Use **Explore example spots** to inspect the three-card layout. Both views let you add, filter, favourite, remove and clear for the current visit. Refresh resets the prototype. Final-project work includes Local Storage, persistent IDs, storage failure handling and cross-refresh testing.
+From the project folder, run `python3 -m http.server 8000`, then visit [localhost](http://127.0.0.1:8000/). HTML, CSS and vanilla JavaScript run directly in a modern browser. There are no build steps, application packages, API keys or network data requests.
 
-The app uses HTML, CSS and vanilla JavaScript. It has no production build step, external fonts, image requests or API dependencies. Sample places are adapted from the assigned brief.
+## Data and limits
 
-**Published on GitHub Pages:** [Open Quiet Place](https://jacksonissacs.github.io/mtm6302-final-boho0005/) or [inspect the clearly labelled example collection](https://jacksonissacs.github.io/mtm6302-final-boho0005/?view=examples).
+The user supplies each spot and judges the noise level. Local Storage holds the full array of spots, their unique IDs, favourites and the active filter in `mtm6302-quiet-place-state-v1`. Each successful change saves immediately. Clear removes just that key. A failed save keeps the last displayed collection and any form entries. Invalid saved data triggers a warning before the next save replaces it.
 
-[Browser screenshots and published-site checks](docs/milestone-3-verification.md) · [Milestones 2 and 3 checklist audit](docs/milestone-audit.md).
+Use the same browser profile and site to return to your places. Clearing site data or ending a private session can remove the list. There is no account, backup or device sync. Reload a stale tab before changing the list. To correct an entry, remove it and add it again. Search and random selection were optional and are outside this release.
+
+## Project record
+
+- [Assigned brief, with personal details omitted](docs/milestone-2/assigned-brief.md) and [requirements](docs/milestone-2/requirements.md)
+- [Planning PDF](docs/milestone-2/quiet-place-plan.pdf) and [editable plan](docs/milestone-2/quiet-place-plan.docx)
+- Wireframes for [phones](docs/milestone-2/wireframes/mobile.png), [desktop](docs/milestone-2/wireframes/desktop.png) and [interaction states](docs/milestone-2/wireframes/interaction-states.png)
+- [Communication and decisions](docs/milestone-2/communication-log.md) and [original acceptance plan](docs/milestone-2/acceptance-tests.md)
+- [Milestone 3 prototype and verification](https://github.com/jacksonissacs/mtm6302-final-boho0005/tree/394cba04d0841407b60e51de9e1a4a448a1a464f/docs)
+- [Technical summary and reflection](docs/final-summary.md) and [final test record](docs/testing-record.md)
+- [HTML](index.html), [CSS](css/styles.css), [JavaScript](js/app.js) and [browser checks](qa/browser.cjs)
+
+## Credits
+
+The assigned client brief supplied the feature requirements and example places. The landscape and book are drawn in CSS. The interface uses system fonts. OpenAI ChatGPT and Codex assisted with planning, prototype development, final implementation, automated testing and documentation, including drafting the reflection. Playwright and Chromium were used for testing only.

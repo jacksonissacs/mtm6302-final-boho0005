@@ -17,3 +17,14 @@ Alan’s November 17 StudyTrack brief records the expected handling of optional 
 ## Prototype review · November 23, 2026
 
 The empty entry page and a separate example collection are ready for client review. A draft invitation asks the client to try adding a spot under an active filter and toggling a favourite. No send, reply, client sign-off or elapsed outreach window is recorded. The introduction and invitation are in the owner’s private review report.
+
+## Final project update · December 16, 2026
+
+The entries above describe the November 23 planning and prototype review. By November 24, Alan reported having emailed the assigned client. That is the date of the report. The precise send time, message contents, any client test results and instructor follow-up are unverified. No client approval is claimed.
+
+| Question from planning | Implemented decision | Reason and check |
+|---|---|---|
+| How should equally ranked favourites appear? | Preserve creation order within each group. | Unstarring a place returns it to a predictable position. T09 and T10 check order and identity. |
+| What if a saved café falls outside the current filter? | Keep the active filter and tell the user to choose All to see the new spot. | The brief asks the app to remember the selected noise level. T21 checks that the new card is still available. |
+
+Both choices are developer decisions within the existing brief. All five features remain in scope. The [browser results](../testing-record.md) record technical checks separately from client review.

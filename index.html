@@ -17,10 +17,11 @@
     </div>
   </header>
   <main class="wrap">
-    <p class="prototype-note"><span id="mode-label">Session prototype · Changes reset on refresh.</span> <a id="example-link" href="?view=examples">Explore example spots</a></p>
+    <p class="storage-note"><span id="mode-label">Your spots and filter are saved in this browser.</span> <a id="example-link" href="?view=examples">Explore example spots</a></p>
+    <p id="storage-notice" role="alert"></p>
     <section class="entry" aria-labelledby="add-heading">
       <h2 id="add-heading">Add a spot</h2>
-      <form id="spot-form" novalidate>
+      <form id="spot-form" tabindex="-1" novalidate>
         <div class="fields">
           <div class="name-field"><label for="name">Place name</label><input id="name" name="name" required maxlength="50" placeholder="e.g. Library window seat" aria-describedby="form-message"></div>
           <div><label for="type">Type</label><select id="type" name="type" required aria-describedby="form-message"><option value="">Choose a type</option><option>Library</option><option>Café</option><option>Outdoors</option><option>Other</option></select></div>
