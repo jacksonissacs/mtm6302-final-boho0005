@@ -28,9 +28,18 @@ The [acceptance plan](milestone-2/acceptance-tests.md) defines the inputs and ex
 | T20 | Pass | Simulated read, write and removal failures showed a warning. Failed changes preserved the last saved data, filter and draft. |
 | T21 | Pass | Adding a Moderate spot under Silent kept Silent selected. Feedback named the spot. All revealed both cards. |
 | T22 | Pass | Clear remained available with zero matches. Confirmation erased hidden records and restored All. |
-| T23 | Local pass, public check pending | The earlier browser suite expected a refresh to erase changes. Updated that assertion and reran the suite against the final local build. The public deployment needs a separate check. |
+| T23 | Pass | The first Pages check lost a spot after refresh. Versioning the JavaScript and CSS URLs resolved the stale prototype behaviour. Reran T01–T22 and the 11 browser groups locally, then repeated the affected flows on Pages. |
 
 Additional checks passed for example isolation, rendering markup as plain text and rejecting a stale tab’s attempt to overwrite newer data. Client testing, physical devices and other browser engines are outside these results.
+
+## Published application check · December 16, 2026
+
+[Quiet Place on GitHub Pages](https://jacksonissacs.github.io/mtm6302-final-boho0005/) · [Tested revision f4aaa26](https://github.com/jacksonissacs/mtm6302-final-boho0005/commit/f4aaa26f5ecbd82e5d8f31491085510a2bd82b06) · [Browser checks](https://github.com/jacksonissacs/mtm6302-final-boho0005/actions/runs/49965805502) · [Pages deployment](https://github.com/jacksonissacs/mtm6302-final-boho0005/actions/runs/49965802497)
+
+1. Added Library seat, marked it as a favourite and selected Quiet. Added a Silent spot called Study booth. The confirmation explained how to see the hidden card.
+2. Reloaded. Quiet and the starred Library seat remained. Choosing All revealed both spots.
+3. Cancelled removal of Study booth, then confirmed it. After a refresh only Library seat remained.
+4. Chose Moderate to hide the last card. Confirmed Clear All Spots. After another refresh the count was zero, All was selected and Clear was disabled.
 
 ## Repeat the browser suite
 
